@@ -1,0 +1,60 @@
+{"doc": "gem_laptops_2026.pdf", "question": "What is the GeM bid number?", "expected_keywords": ["GEM/2026/B/4912045"], "expected_pages": [1], "type": "clause"}
+{"doc": "gem_laptops_2026.pdf", "question": "What is the bid submission deadline?", "expected_keywords": ["26-Oct-2026"], "expected_pages": [1], "type": "date"}
+{"doc": "gem_laptops_2026.pdf", "question": "What is the bid validity period?", "expected_keywords": ["120 days"], "expected_pages": [1], "type": "date"}
+{"doc": "gem_laptops_2026.pdf", "question": "What is the estimated bid value?", "expected_keywords": ["2,40,00,000"], "expected_pages": [2], "type": "amount"}
+{"doc": "gem_laptops_2026.pdf", "question": "What is the EMD amount?", "expected_keywords": ["4,80,000"], "expected_pages": [2], "type": "amount"}
+{"doc": "gem_laptops_2026.pdf", "question": "Are MSMEs exempted from paying EMD?", "expected_keywords": ["exempted", "Udyam"], "expected_pages": [2], "type": "yes-no"}
+{"doc": "gem_laptops_2026.pdf", "question": "What is the minimum average annual turnover required?", "expected_keywords": ["1,20,00,000"], "expected_pages": [3], "type": "amount"}
+{"doc": "gem_laptops_2026.pdf", "question": "What documents are required to be uploaded?", "expected_keywords": ["GST", "PAN", "MAF"], "expected_pages": [4], "type": "list"}
+{"doc": "gem_laptops_2026.pdf", "question": "What is the delivery period for the 400 laptops?", "expected_keywords": ["45 days"], "expected_pages": [5], "type": "date"}
+{"doc": "gem_laptops_2026.pdf", "question": "What is the liquidated damages penalty rate?", "expected_keywords": ["0.5%", "10%"], "expected_pages": [6], "type": "clause"}
+{"doc": "gem_laptops_2026.pdf", "question": "What is the helicopter landing pad requirement?", "expected_keywords": [], "expected_pages": [], "type": "not-in-doc"}
+{"doc": "gem_laptops_2026.pdf", "question": "What is the customs duty exemption code for imported cables?", "expected_keywords": [], "expected_pages": [], "type": "not-in-doc"}
+{"doc": "cppp_solar_streetlights_2026.pdf", "question": "What is the tender reference number?", "expected_keywords": ["CPPP/MNRE/KA/2026/088"], "expected_pages": [1], "type": "clause"}
+{"doc": "cppp_solar_streetlights_2026.pdf", "question": "What is the bid submission deadline?", "expected_keywords": ["06-Oct-2026"], "expected_pages": [1], "type": "date"}
+{"doc": "cppp_solar_streetlights_2026.pdf", "question": "What is the estimated project cost?", "expected_keywords": ["3,60,00,000"], "expected_pages": [2], "type": "amount"}
+{"doc": "cppp_solar_streetlights_2026.pdf", "question": "What is the EMD amount for solar streetlights?", "expected_keywords": ["18,00,000"], "expected_pages": [2], "type": "amount"}
+{"doc": "cppp_solar_streetlights_2026.pdf", "question": "Is MSME EMD exemption available in this tender?", "expected_keywords": ["No EMD exemption"], "expected_pages": [2], "type": "yes-no"}
+{"doc": "cppp_solar_streetlights_2026.pdf", "question": "What is the tender document fee?", "expected_keywords": ["11,800"], "expected_pages": [2], "type": "amount"}
+{"doc": "cppp_solar_streetlights_2026.pdf", "question": "What is the minimum average annual turnover?", "expected_keywords": ["5,00,00,000"], "expected_pages": [3], "type": "amount"}
+{"doc": "cppp_solar_streetlights_2026.pdf", "question": "Is a site visit mandatory?", "expected_keywords": ["mandatory site visit", "10"], "expected_pages": [3], "type": "yes-no"}
+{"doc": "cppp_solar_streetlights_2026.pdf", "question": "What is the completion period?", "expected_keywords": ["90 days"], "expected_pages": [5], "type": "date"}
+{"doc": "cppp_solar_streetlights_2026.pdf", "question": "Is there a price variation clause?", "expected_keywords": ["No price variation"], "expected_pages": [6], "type": "clause"}
+{"doc": "cppp_solar_streetlights_2026.pdf", "question": "What is the nuclear reactor safety clearance required?", "expected_keywords": [], "expected_pages": [], "type": "not-in-doc"}
+{"doc": "cppp_solar_streetlights_2026.pdf", "question": "What is the cafeteria meal subsidy per worker?", "expected_keywords": [], "expected_pages": [], "type": "not-in-doc"}
+{"doc": "karnataka_hospital_cctv_2026.pdf", "question": "What is the Tender ID?", "expected_keywords": ["KPPP/HFW/2026/312"], "expected_pages": [1], "type": "clause"}
+{"doc": "karnataka_hospital_cctv_2026.pdf", "question": "What is the bid submission deadline?", "expected_keywords": ["31-Oct-2026"], "expected_pages": [1], "type": "date"}
+{"doc": "karnataka_hospital_cctv_2026.pdf", "question": "What is the estimated value?", "expected_keywords": ["1,50,00,000"], "expected_pages": [2], "type": "amount"}
+{"doc": "karnataka_hospital_cctv_2026.pdf", "question": "What is the EMD amount?", "expected_keywords": ["3,00,000"], "expected_pages": [2], "type": "amount"}
+{"doc": "karnataka_hospital_cctv_2026.pdf", "question": "What is the performance security percentage?", "expected_keywords": ["3%"], "expected_pages": [2], "type": "amount"}
+{"doc": "karnataka_hospital_cctv_2026.pdf", "question": "What is the minimum average annual turnover?", "expected_keywords": ["75,00,000"], "expected_pages": [3], "type": "amount"}
+{"doc": "karnataka_hospital_cctv_2026.pdf", "question": "What camera resolution and retention are specified?", "expected_keywords": ["4MP", "90-day"], "expected_pages": [4], "type": "list"}
+{"doc": "karnataka_hospital_cctv_2026.pdf", "question": "What evaluation method is used?", "expected_keywords": ["QCBS", "70%", "30%"], "expected_pages": [5], "type": "clause"}
+{"doc": "karnataka_hospital_cctv_2026.pdf", "question": "What is the completion period?", "expected_keywords": ["60 days"], "expected_pages": [5], "type": "date"}
+{"doc": "karnataka_hospital_cctv_2026.pdf", "question": "What is the camera downtime penalty?", "expected_keywords": ["500"], "expected_pages": [6], "type": "amount"}
+{"doc": "karnataka_hospital_cctv_2026.pdf", "question": "What is the MRI machine magnet strength required?", "expected_keywords": [], "expected_pages": [], "type": "not-in-doc"}
+{"doc": "karnataka_hospital_cctv_2026.pdf", "question": "What is the ambulance fleet fuel allowance?", "expected_keywords": [], "expected_pages": [], "type": "not-in-doc"}
+{"doc": "railtel_campus_wifi_2026.pdf", "question": "What is the RailTel tender number?", "expected_keywords": ["RAILTEL/SR/2026/WIFI-019"], "expected_pages": [1], "type": "clause"}
+{"doc": "railtel_campus_wifi_2026.pdf", "question": "What is the pre-bid meeting date?", "expected_keywords": ["15-Oct-2026"], "expected_pages": [1], "type": "date"}
+{"doc": "railtel_campus_wifi_2026.pdf", "question": "What is the estimated cost?", "expected_keywords": ["4,20,00,000"], "expected_pages": [2], "type": "amount"}
+{"doc": "railtel_campus_wifi_2026.pdf", "question": "What is the EMD amount?", "expected_keywords": ["8,40,000"], "expected_pages": [2], "type": "amount"}
+{"doc": "railtel_campus_wifi_2026.pdf", "question": "What is the tender fee?", "expected_keywords": ["5,900"], "expected_pages": [2], "type": "amount"}
+{"doc": "railtel_campus_wifi_2026.pdf", "question": "What is the minimum turnover required?", "expected_keywords": ["2,10,00,000"], "expected_pages": [3], "type": "amount"}
+{"doc": "railtel_campus_wifi_2026.pdf", "question": "What ISO certifications are required?", "expected_keywords": ["ISO 9001", "ISO 27001"], "expected_pages": [3], "type": "list"}
+{"doc": "railtel_campus_wifi_2026.pdf", "question": "What solvency certificate amount is required?", "expected_keywords": ["50,00,000"], "expected_pages": [4], "type": "amount"}
+{"doc": "railtel_campus_wifi_2026.pdf", "question": "What is the delivery period?", "expected_keywords": ["75 days"], "expected_pages": [5], "type": "date"}
+{"doc": "railtel_campus_wifi_2026.pdf", "question": "What happens if SLA uptime is below 99.5%?", "expected_keywords": ["2%"], "expected_pages": [6], "type": "clause"}
+{"doc": "railtel_campus_wifi_2026.pdf", "question": "What is the diesel locomotive engine horsepower?", "expected_keywords": [], "expected_pages": [], "type": "not-in-doc"}
+{"doc": "railtel_campus_wifi_2026.pdf", "question": "What is the catering menu for railway passengers?", "expected_keywords": [], "expected_pages": [], "type": "not-in-doc"}
+{"doc": "nic_cloud_soc_services_2026.pdf", "question": "What is the NIC tender reference?", "expected_keywords": ["NIC/CYBER/2026/SOC-04"], "expected_pages": [1], "type": "clause"}
+{"doc": "nic_cloud_soc_services_2026.pdf", "question": "What is the bid submission deadline?", "expected_keywords": ["09-Nov-2026"], "expected_pages": [1], "type": "date"}
+{"doc": "nic_cloud_soc_services_2026.pdf", "question": "What is the estimated 3-year contract value?", "expected_keywords": ["6,00,00,000"], "expected_pages": [2], "type": "amount"}
+{"doc": "nic_cloud_soc_services_2026.pdf", "question": "What is the EMD amount?", "expected_keywords": ["12,00,000"], "expected_pages": [2], "type": "amount"}
+{"doc": "nic_cloud_soc_services_2026.pdf", "question": "Are DPIIT Startups exempted from EMD?", "expected_keywords": ["exempted", "Startups"], "expected_pages": [2], "type": "yes-no"}
+{"doc": "nic_cloud_soc_services_2026.pdf", "question": "What empanelment is mandatory for the bidder?", "expected_keywords": ["CERT-In"], "expected_pages": [3], "type": "clause"}
+{"doc": "nic_cloud_soc_services_2026.pdf", "question": "How many certified SOC analysts are required?", "expected_keywords": ["12"], "expected_pages": [4], "type": "amount"}
+{"doc": "nic_cloud_soc_services_2026.pdf", "question": "What evaluation method is used?", "expected_keywords": ["QCBS", "80:20"], "expected_pages": [5], "type": "clause"}
+{"doc": "nic_cloud_soc_services_2026.pdf", "question": "What are the payment terms?", "expected_keywords": ["quarterly", "45 days"], "expected_pages": [6], "type": "clause"}
+{"doc": "nic_cloud_soc_services_2026.pdf", "question": "What is the penalty for failing to report a critical incident within 6 hours?", "expected_keywords": ["25,000"], "expected_pages": [6], "type": "amount"}
+{"doc": "nic_cloud_soc_services_2026.pdf", "question": "What is the satellite launch vehicle payload capacity?", "expected_keywords": [], "expected_pages": [], "type": "not-in-doc"}
+{"doc": "nic_cloud_soc_services_2026.pdf", "question": "What is the biometric attendance device battery voltage?", "expected_keywords": [], "expected_pages": [], "type": "not-in-doc"}
