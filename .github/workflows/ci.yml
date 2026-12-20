@@ -61,13 +61,22 @@ jobs:
         run: bandit -r src -ll
 
       - name: Pip-audit dependency vulnerability scan
-        # Ignore upstream orjson 3.13.0 advisories with no fixed release on PyPI yet
+        # Ignored advisories have NO fixed release on PyPI yet (verified against OSV):
+        # - orjson 3.13.0 (latest, pulled by chromadb): PYSEC-2026-4403..4406
+        # - chromadb 0.6.x..1.5.9 (latest, no fix): GHSA-2wm9-hf6c-p5cr, GHSA-36p7-vc44-83pf,
+        #   GHSA-xph7-9rjv-w5fr, PYSEC-2026-3813..3815 (mitigated: embedded PersistentClient only)
         run: >-
           pip-audit
           --ignore-vuln PYSEC-2026-4403
           --ignore-vuln PYSEC-2026-4404
           --ignore-vuln PYSEC-2026-4405
           --ignore-vuln PYSEC-2026-4406
+          --ignore-vuln GHSA-2wm9-hf6c-p5cr
+          --ignore-vuln GHSA-36p7-vc44-83pf
+          --ignore-vuln GHSA-xph7-9rjv-w5fr
+          --ignore-vuln PYSEC-2026-3813
+          --ignore-vuln PYSEC-2026-3814
+          --ignore-vuln PYSEC-2026-3815
 
       - name: Gitleaks secret scan
         uses: gitleaks/gitleaks-action@v2
