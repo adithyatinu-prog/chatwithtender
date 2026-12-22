@@ -4,6 +4,7 @@ import re
 import sys
 import time
 from pathlib import Path
+from typing import Literal
 
 from chatwithtender.config import Settings, get_settings
 from chatwithtender.llm.base import LLMClient, get_llm_client
@@ -137,6 +138,7 @@ def ask_question(
     settings: Settings | None = None,
     enable_rerank: bool | None = None,
     retrieval_mode: str = "hybrid",
+    abstention_gate: Literal["lexical", "off"] | None = None,
 ) -> AnswerResponse:
     """Run end-to-end grounded QA with citation validation and abstention."""
     start = time.perf_counter()
@@ -145,6 +147,7 @@ def ask_question(
 
     search_query = rewrite_query(question, hist, llm) if hist else question
     use_rerank = cfg.enable_rerank if enable_rerank is None else enable_rerank
+    gate = abstention_gate or cfg.effective_abstention_gate
 
     retrieved = retriever.retrieve(
         query=search_query,
@@ -154,7 +157,8 @@ def ask_question(
         mode=retrieval_mode,
     )
 
-    if not retrieved or not _passes_abstention_gate(search_query, retrieved):
+    gate_blocked = gate == "lexical" and not _passes_abstention_gate(search_query, retrieved)
+    if not retrieved or gate_blocked:
         latency_ms = (time.perf_counter() - start) * 1000.0
         return AnswerResponse(
             answer=NOT_FOUND_MESSAGE,

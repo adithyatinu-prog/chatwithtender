@@ -1,0 +1,10 @@
+{"doc": "gem_laptops_2026.pdf", "question": "How much money must I deposit to bid?", "expected_keywords": ["4,80,000"], "expected_pages": [2], "type": "paraphrase"}
+{"doc": "gem_laptops_2026.pdf", "question": "When is the final day to send my bid?", "expected_keywords": ["26-Oct-2026"], "expected_pages": [1], "type": "paraphrase"}
+{"doc": "gem_laptops_2026.pdf", "question": "Do small businesses have to pay the deposit?", "expected_keywords": ["exempted", "Udyam"], "expected_pages": [2], "type": "paraphrase"}
+{"doc": "gem_laptops_2026.pdf", "question": "How much yearly revenue does my company need?", "expected_keywords": ["1,20,00,000"], "expected_pages": [3], "type": "paraphrase"}
+{"doc": "gem_laptops_2026.pdf", "question": "How fast must all laptops reach the colleges?", "expected_keywords": ["45 days"], "expected_pages": [5], "type": "paraphrase"}
+{"doc": "cppp_solar_streetlights_2026.pdf", "question": "How long do we have to maintain the streetlights?", "expected_keywords": ["5-year"], "expected_pages": [5], "type": "paraphrase"}
+{"doc": "karnataka_hospital_cctv_2026.pdf", "question": "What happens if our cameras stop working for over a day?", "expected_keywords": ["500"], "expected_pages": [6], "type": "paraphrase"}
+{"doc": "railtel_campus_wifi_2026.pdf", "question": "What happens if our Wi-Fi uptime drops below target?", "expected_keywords": ["2%"], "expected_pages": [6], "type": "paraphrase"}
+{"doc": "nic_cloud_soc_services_2026.pdf", "question": "How soon must we report a serious cyber incident?", "expected_keywords": ["6 hours"], "expected_pages": [5], "type": "paraphrase"}
+{"doc": "nic_cloud_soc_services_2026.pdf", "question": "How many security staff members must we have on the team?", "expected_keywords": ["12"], "expected_pages": [4], "type": "paraphrase"}

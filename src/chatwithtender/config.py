@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     # LLM
     llm_provider: Literal["anthropic", "openai", "ollama", "mock"] = "ollama"
     llm_model: str = "llama3.1:8b"
+    abstention_gate: Literal["lexical", "off"] | None = None
     anthropic_api_key: str = ""
     openai_api_key: str = ""
     ollama_host: str = "http://localhost:11434"
@@ -57,6 +58,13 @@ class Settings(BaseSettings):
     def max_upload_bytes(self) -> int:
         """Maximum allowed upload size in bytes."""
         return self.max_upload_mb * 1024 * 1024
+
+    @property
+    def effective_abstention_gate(self) -> Literal["lexical", "off"]:
+        """Return ABSTENTION_GATE (defaults to lexical for mock, off for live LLMs)."""
+        if self.abstention_gate is not None:
+            return self.abstention_gate
+        return "lexical" if self.llm_provider == "mock" else "off"
 
 
 def get_settings() -> Settings:

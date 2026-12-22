@@ -49,14 +49,37 @@ def test_qa_drops_hallucinated_citations_and_abstains(tmp_path: Path) -> None:
 def test_qa_abstains_on_unanswerable_question(tmp_path: Path) -> None:
     retriever, cfg = _setup_retriever(tmp_path, Path("data/sample_tenders/gem_laptops_2026.pdf"))
     llm = MockLLMClient()
-    resp = ask_question(
+
+    resp_lex = ask_question(
         "What is the helicopter landing pad requirement?",
         retriever=retriever,
         llm=llm,
         settings=cfg,
+        abstention_gate="lexical",
     )
-    assert resp.found is False
-    assert resp.answer == NOT_FOUND_MESSAGE
+    assert resp_lex.found is False
+    assert resp_lex.answer == NOT_FOUND_MESSAGE
+
+    # With abstention_gate="off", LLM + citation validation still abstains when ungrounded
+    ungrounded_llm = MockLLMClient(
+        force_response=json.dumps(
+            {
+                "answer": "Not found in this document.",
+                "citations": [],
+                "confidence": "low",
+                "found": False,
+            }
+        )
+    )
+    resp_off = ask_question(
+        "What is the helicopter landing pad requirement?",
+        retriever=retriever,
+        llm=ungrounded_llm,
+        settings=cfg,
+        abstention_gate="off",
+    )
+    assert resp_off.found is False
+    assert resp_off.answer == NOT_FOUND_MESSAGE
 
 
 def test_qa_followup_rewrites_query(tmp_path: Path) -> None:
