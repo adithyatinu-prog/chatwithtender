@@ -35,7 +35,6 @@ class AnthropicLLMClient(LLMClient):
                 resp = self._client.messages.create(
                     model=self.model,
                     max_tokens=max_tokens,
-                    temperature=temperature,
                     system=system_prompt,
                     messages=[{"role": "user", "content": user_prompt}],
                 )
