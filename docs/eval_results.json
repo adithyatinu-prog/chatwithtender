@@ -1,0 +1,99 @@
+{
+  "commit_sha": "41195e5",
+  "evaluated_at": "2026-12-22 12:37 UTC",
+  "dataset": "data/eval/gold_qa.jsonl (60 questions across 5 synthetic 6-page PDFs)",
+  "llm_mode": "MockLLMClient (offline keyword-overlap stand-in; no live LLM evaluated)",
+  "embedder_mode": "HashEmbedder",
+  "abstention_gate": {
+    "min_term_overlap_count": 2,
+    "min_term_overlap_ratio": 0.4
+  },
+  "results": [
+    {
+      "config_name": "Vector only (450t)",
+      "total_questions": 60,
+      "hit_at_3": 86.0,
+      "hit_at_6": 94.0,
+      "citation_acc": 90.0,
+      "answer_acc": 80.0,
+      "abstention_acc": 100.0,
+      "p50_ms": 0.95,
+      "p95_ms": 1.55,
+      "failures": [
+        "[gem_laptops_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)",
+        "[gem_laptops_2026.pdf] Q: Are MSMEs exempted from paying EMD? (hit@6=True, cit=False, ans=False)",
+        "[gem_laptops_2026.pdf] Q: What documents are required to be uploaded? (hit@6=True, cit=True, ans=False)",
+        "[cppp_solar_streetlights_2026.pdf] Q: What is the tender reference number? (hit@6=False, cit=False, ans=False)",
+        "[cppp_solar_streetlights_2026.pdf] Q: What is the bid submission deadline? (hit@6=True, cit=True, ans=False)",
+        "[karnataka_hospital_cctv_2026.pdf] Q: What is the Tender ID? (hit@6=False, cit=False, ans=False)",
+        "[karnataka_hospital_cctv_2026.pdf] Q: What is the bid submission deadline? (hit@6=True, cit=True, ans=False)",
+        "[karnataka_hospital_cctv_2026.pdf] Q: What camera resolution and retention are specified? (hit@6=True, cit=False, ans=False)",
+        "[railtel_campus_wifi_2026.pdf] Q: What is the RailTel tender number? (hit@6=False, cit=False, ans=False)",
+        "[railtel_campus_wifi_2026.pdf] Q: What solvency certificate amount is required? (hit@6=True, cit=True, ans=False)"
+      ]
+    },
+    {
+      "config_name": "BM25 only (450t)",
+      "total_questions": 60,
+      "hit_at_3": 100.0,
+      "hit_at_6": 100.0,
+      "citation_acc": 96.0,
+      "answer_acc": 80.0,
+      "abstention_acc": 100.0,
+      "p50_ms": 0.48,
+      "p95_ms": 0.85,
+      "failures": [
+        "[gem_laptops_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)",
+        "[gem_laptops_2026.pdf] Q: What documents are required to be uploaded? (hit@6=True, cit=True, ans=False)",
+        "[cppp_solar_streetlights_2026.pdf] Q: What is the EMD amount for solar streetlights? (hit@6=True, cit=True, ans=False)",
+        "[karnataka_hospital_cctv_2026.pdf] Q: What is the Tender ID? (hit@6=True, cit=False, ans=False)",
+        "[karnataka_hospital_cctv_2026.pdf] Q: What camera resolution and retention are specified? (hit@6=True, cit=False, ans=False)",
+        "[karnataka_hospital_cctv_2026.pdf] Q: What evaluation method is used? (hit@6=True, cit=True, ans=False)",
+        "[railtel_campus_wifi_2026.pdf] Q: What is the RailTel tender number? (hit@6=True, cit=True, ans=False)",
+        "[railtel_campus_wifi_2026.pdf] Q: What solvency certificate amount is required? (hit@6=True, cit=True, ans=False)",
+        "[nic_cloud_soc_services_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)",
+        "[nic_cloud_soc_services_2026.pdf] Q: What evaluation method is used? (hit@6=True, cit=True, ans=False)"
+      ]
+    },
+    {
+      "config_name": "Hybrid RRF (450t)",
+      "total_questions": 60,
+      "hit_at_3": 94.0,
+      "hit_at_6": 100.0,
+      "citation_acc": 96.0,
+      "answer_acc": 86.0,
+      "abstention_acc": 100.0,
+      "p50_ms": 1.26,
+      "p95_ms": 2.0,
+      "failures": [
+        "[gem_laptops_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)",
+        "[gem_laptops_2026.pdf] Q: What documents are required to be uploaded? (hit@6=True, cit=True, ans=False)",
+        "[karnataka_hospital_cctv_2026.pdf] Q: What is the Tender ID? (hit@6=True, cit=False, ans=False)",
+        "[karnataka_hospital_cctv_2026.pdf] Q: What camera resolution and retention are specified? (hit@6=True, cit=False, ans=False)",
+        "[railtel_campus_wifi_2026.pdf] Q: What is the RailTel tender number? (hit@6=True, cit=True, ans=False)",
+        "[railtel_campus_wifi_2026.pdf] Q: What solvency certificate amount is required? (hit@6=True, cit=True, ans=False)",
+        "[nic_cloud_soc_services_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)"
+      ]
+    },
+    {
+      "config_name": "Hybrid RRF (250t)",
+      "total_questions": 60,
+      "hit_at_3": 94.0,
+      "hit_at_6": 100.0,
+      "citation_acc": 96.0,
+      "answer_acc": 86.0,
+      "abstention_acc": 100.0,
+      "p50_ms": 1.4,
+      "p95_ms": 1.96,
+      "failures": [
+        "[gem_laptops_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)",
+        "[gem_laptops_2026.pdf] Q: What documents are required to be uploaded? (hit@6=True, cit=True, ans=False)",
+        "[karnataka_hospital_cctv_2026.pdf] Q: What is the Tender ID? (hit@6=True, cit=False, ans=False)",
+        "[karnataka_hospital_cctv_2026.pdf] Q: What camera resolution and retention are specified? (hit@6=True, cit=False, ans=False)",
+        "[railtel_campus_wifi_2026.pdf] Q: What is the RailTel tender number? (hit@6=True, cit=True, ans=False)",
+        "[railtel_campus_wifi_2026.pdf] Q: What solvency certificate amount is required? (hit@6=True, cit=True, ans=False)",
+        "[nic_cloud_soc_services_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)"
+      ]
+    }
+  ]
+}

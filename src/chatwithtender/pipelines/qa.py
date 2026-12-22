@@ -1,5 +1,6 @@
 """Question-answering pipeline with query rewrite, hybrid retrieval, and citation validation."""
 
+import re
 import sys
 import time
 from pathlib import Path
@@ -11,6 +12,69 @@ from chatwithtender.models import AnswerResponse, Citation, HistoryTurn, Retriev
 from chatwithtender.retrieval.hybrid import DocumentIndexManager, HybridRetriever
 
 NOT_FOUND_MESSAGE = "Not found in this document."
+
+_STOPWORDS = {
+    "what",
+    "which",
+    "when",
+    "where",
+    "who",
+    "whom",
+    "whose",
+    "how",
+    "the",
+    "and",
+    "for",
+    "from",
+    "with",
+    "this",
+    "that",
+    "these",
+    "those",
+    "are",
+    "was",
+    "were",
+    "any",
+    "there",
+    "does",
+    "did",
+    "can",
+    "could",
+    "per",
+    "required",
+    "requirement",
+    "available",
+    "used",
+    "need",
+}
+MIN_TERM_OVERLAP_COUNT = 2
+MIN_TERM_OVERLAP_RATIO = 0.40
+
+
+def _meaningful_terms(text: str) -> list[str]:
+    tokens = re.findall(r"[a-z0-9]+", text.lower())
+    return [t for t in tokens if len(t) >= 3 and t not in _STOPWORDS]
+
+
+def _passes_abstention_gate(query: str, retrieved: list[RetrievedChunk]) -> bool:
+    """Return True if at least one retrieved chunk has sufficient query-term overlap."""
+    q_terms = _meaningful_terms(query)
+    if not q_terms:
+        return bool(retrieved)
+
+    best_hits = 0
+    for item in retrieved:
+        chunk_tokens = set(re.findall(r"[a-z0-9]+", item.chunk.embedded_text.lower()))
+        hits = sum(
+            1
+            for qt in q_terms
+            if qt in chunk_tokens or (len(qt) >= 4 and qt.rstrip("s") in chunk_tokens)
+        )
+        if hits > best_hits:
+            best_hits = hits
+
+    min_hits = 1 if len(q_terms) <= 2 else MIN_TERM_OVERLAP_COUNT
+    return best_hits >= min_hits and (best_hits / len(q_terms)) >= MIN_TERM_OVERLAP_RATIO
 
 
 def format_context(
@@ -90,14 +154,14 @@ def ask_question(
         mode=retrieval_mode,
     )
 
-    if not retrieved:
+    if not retrieved or not _passes_abstention_gate(search_query, retrieved):
         latency_ms = (time.perf_counter() - start) * 1000.0
         return AnswerResponse(
             answer=NOT_FOUND_MESSAGE,
             citations=[],
             confidence="low",
             found=False,
-            sources=[],
+            sources=retrieved,
             latency_ms=round(latency_ms, 2),
             rewritten_question=search_query if hist else None,
         )

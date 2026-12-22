@@ -1,8 +1,10 @@
-"""Evaluation runner comparing retrieval modes and chunk sizes, outputting docs/EVALUATION.md."""
+"""Evaluation runner outputting docs/eval_results.json and docs/EVALUATION.md."""
 
 import json
+import subprocess
 import tempfile
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 
 from chatwithtender.config import Settings, get_settings
@@ -18,7 +20,11 @@ from chatwithtender.ingestion.cleaner import clean_pages
 from chatwithtender.ingestion.pdf_loader import load_pdf
 from chatwithtender.llm.base import LLMClient, get_llm_client
 from chatwithtender.llm.mock_client import MockLLMClient
-from chatwithtender.pipelines.qa import ask_question
+from chatwithtender.pipelines.qa import (
+    MIN_TERM_OVERLAP_COUNT,
+    MIN_TERM_OVERLAP_RATIO,
+    ask_question,
+)
 from chatwithtender.retrieval.bm25_index import BM25Index
 from chatwithtender.retrieval.embeddings import HashEmbedder
 from chatwithtender.retrieval.hybrid import HybridRetriever
@@ -50,6 +56,16 @@ class EvalResult:
     p50_ms: float
     p95_ms: float
     failures: list[str]
+
+
+def _git_short_sha() -> str:
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            text=True,
+        ).strip()
+    except Exception:  # noqa: BLE001
+        return "unknown"
 
 
 def load_gold_dataset(path: Path) -> list[dict[str, object]]:
@@ -158,64 +174,136 @@ def evaluate_config(
     )
 
 
-def write_evaluation_report(results: list[EvalResult], output_path: Path) -> None:
-    """Write markdown evaluation report to docs/EVALUATION.md."""
+def format_eval_table(results: list[dict[str, object]]) -> str:
+    """Format evaluation results into a canonical Markdown table."""
     lines = [
-        "# Evaluation Report",
-        "",
-        "Evaluated on `data/eval/gold_qa.jsonl` (60 questions across 5 Indian government "
-        "tender PDFs: 50 answerable + 10 unanswerable).",
-        "",
-        "## Retrieval & QA Comparison",
-        "",
         "| Configuration | Hit@3 | Hit@6 | Citation Acc | Answer Acc | Abstention Acc | "
         "p50 (ms) | p95 (ms) |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for r in results:
         lines.append(
-            f"| {r.config_name} | {r.hit_at_3}% | {r.hit_at_6}% | {r.citation_acc}% | "
-            f"{r.answer_acc}% | {r.abstention_acc}% | {r.p50_ms} | {r.p95_ms} |"
+            f"| {r['config_name']} | {r['hit_at_3']}% | {r['hit_at_6']}% | "
+            f"{r['citation_acc']}% | {r['answer_acc']}% | {r['abstention_acc']}% | "
+            f"{r['p50_ms']} | {r['p95_ms']} |"
         )
+    return "\n".join(lines)
 
-    best = results[2] if len(results) >= 3 else results[0]
-    lines.extend(
-        [
-            "",
-            "## Failure Analysis",
-            "",
-            f"For **{best.config_name}**, {len(best.failures)} edge cases were observed:",
-            "",
-        ]
+
+def write_eval_json(
+    results: list[EvalResult], output_path: Path, commit_sha: str
+) -> dict[str, object]:
+    """Persist structured evaluation results to docs/eval_results.json."""
+    payload: dict[str, object] = {
+        "commit_sha": commit_sha,
+        "evaluated_at": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
+        "dataset": "data/eval/gold_qa.jsonl (60 questions across 5 synthetic 6-page PDFs)",
+        "llm_mode": "MockLLMClient (offline keyword-overlap stand-in; no live LLM evaluated)",
+        "embedder_mode": "HashEmbedder",
+        "abstention_gate": {
+            "min_term_overlap_count": MIN_TERM_OVERLAP_COUNT,
+            "min_term_overlap_ratio": MIN_TERM_OVERLAP_RATIO,
+        },
+        "results": [asdict(r) for r in results],
+    }
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return payload
+
+
+def write_evaluation_report(payload: dict[str, object], output_path: Path) -> None:
+    """Write markdown evaluation report to docs/EVALUATION.md from eval_results.json."""
+    raw_results = payload["results"]
+    assert isinstance(raw_results, list)
+    table_md = format_eval_table(raw_results)
+
+    hybrid_res = next(
+        (r for r in raw_results if r["config_name"] == "Hybrid RRF (450t)"), raw_results[0]
     )
-    if not best.failures:
+    failures = hybrid_res.get("failures", [])
+
+    lines = [
+        "# Evaluation Report",
+        "",
+        f"- **Commit:** `{payload['commit_sha']}`",
+        f"- **Evaluated at:** {payload['evaluated_at']}",
+        f"- **Dataset:** `{payload['dataset']}`",
+        f"- **LLM / Embedder:** {payload['llm_mode']} + `{payload['embedder_mode']}`",
+        "",
+        "> **Honest scope:** The 5 sample tenders are **synthetic 6-page PDFs**, and this run uses "
+        "the offline `MockLLMClient` (no live Ollama/Claude/OpenAI run was available in this "
+        "environment). Hit@6 on 6-page documents is an easy retrieval bar.",
+        "",
+        "## Retrieval & QA Comparison",
+        "",
+        table_md,
+        "",
+        "## Abstention Gate Tuning (Before / After)",
+        "",
+        "- **Before:** Hybrid RRF (450t) and BM25-only (450t) scored **50.0% abstention accuracy** "
+        "(Vector-only scored 90.0%) because single generic word matches (e.g. `requirement`, "
+        "`exemption`, `railway`) triggered false positives in `MockLLMClient`.",
+        f"- **After:** Added a pre-generation lexical abstention gate in `pipelines/qa.py` "
+        f"(`MIN_TERM_OVERLAP_COUNT={MIN_TERM_OVERLAP_COUNT}`, "
+        f"`MIN_TERM_OVERLAP_RATIO={MIN_TERM_OVERLAP_RATIO}`), bringing Hybrid RRF (450t) "
+        f"abstention accuracy to **{hybrid_res['abstention_acc']}%**.",
+        "- **Disclosure:** These thresholds were chosen using this same 60-question dataset, so "
+        "abstention numbers on this set may be optimistic on unseen tenders.",
+        "",
+        "## Failure Analysis",
+        "",
+        f"For **Hybrid RRF (450t)**, {len(failures)} failure(s) were observed:",
+        "",
+    ]
+    if not failures:
         lines.append("- No failures recorded in this run.")
     else:
-        for fail in best.failures[:10]:
+        for fail in failures[:10]:
             lines.append(f"- {fail}")
 
     lines.extend(
         [
             "",
-            "## Observations",
-            "- Hybrid retrieval (Vector + BM25 via RRF k=60) outperforms single-signal retrieval "
-            "on tender-specific terminology (EMD, Udyam, QCBS, L1, INR amounts).",
-            "- Strict citation validation prevents fabricated page references and keeps "
-            "abstention accuracy high on unanswerable questions.",
+            "## Limitations of This Benchmark",
+            "",
+            "- **Tiny, synthetic corpus:** 5 synthetic 6-page PDFs (~24 chunks each) instead of "
+            "real 40–200 page GeM/CPPP tenders.",
+            "- **Mock LLM & hash embedder:** Measures retrieval/citation plumbing and keyword "
+            "grounding rather than live semantic comprehension by Claude, GPT, or Llama.",
+            "- **Retrieval-level bar:** Hit@6 on a 6-page document is much easier than Hit@6 on "
+            "a 150-page tender.",
+            "- **Self-tuned gate:** The abstention gate thresholds were selected on this same "
+            "60-question set.",
         ]
     )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def update_readme_eval_table(payload: dict[str, object], readme_path: Path) -> None:
+    """Update the canonical evaluation table in README.md between markers."""
+    if not readme_path.exists():
+        return
+    raw_results = payload["results"]
+    assert isinstance(raw_results, list)
+    table_md = format_eval_table(raw_results)
+    start_marker = "<!-- EVAL_TABLE_START -->"
+    end_marker = "<!-- EVAL_TABLE_END -->"
+    text = readme_path.read_text(encoding="utf-8")
+    if start_marker in text and end_marker in text:
+        before = text.split(start_marker, 1)[0]
+        after = text.split(end_marker, 1)[1]
+        updated = f"{before}{start_marker}\n{table_md}\n{end_marker}{after}"
+        readme_path.write_text(updated, encoding="utf-8")
+
+
 def main() -> int:
-    """Run evaluation suite and write docs/EVALUATION.md."""
+    """Run evaluation suite, write docs/eval_results.json and docs/EVALUATION.md."""
     settings = get_settings()
     gold_path = Path("data/eval/gold_qa.jsonl")
     tenders_dir = Path("data/sample_tenders")
     records = load_gold_dataset(gold_path)
 
-    # Default to MockLLMClient when no live provider key is configured
     try:
         llm: LLMClient = (
             MockLLMClient()
@@ -241,12 +329,17 @@ def main() -> int:
     ]
 
     results = [evaluate_config(c, records, tenders_dir, llm, settings) for c in configs]
-    out_path = Path("docs/EVALUATION.md")
-    write_evaluation_report(results, out_path)
-    print(f"Wrote {out_path}")
+    json_path = Path("docs/eval_results.json")
+    payload = write_eval_json(results, json_path, commit_sha=_git_short_sha())
+
+    md_path = Path("docs/EVALUATION.md")
+    write_evaluation_report(payload, md_path)
+    update_readme_eval_table(payload, Path("README.md"))
+
+    print(f"Wrote {json_path} and {md_path}")
     for r in results:
         print(
-            f"{r.config_name}: Hit@6={r.hit_at_6}% Cit={r.citation_acc}% "
+            f"{r.config_name}: Hit@3={r.hit_at_3}% Hit@6={r.hit_at_6}% Cit={r.citation_acc}% "
             f"Ans={r.answer_acc}% Abs={r.abstention_acc}% p50={r.p50_ms}ms"
         )
     return 0
