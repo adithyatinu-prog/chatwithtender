@@ -63,6 +63,7 @@ jobs:
       - name: Pip-audit dependency vulnerability scan
         # Ignored advisories have NO fixed release on PyPI yet (verified against OSV; re-check: 2027-01-20):
         # - orjson 3.13.0 (latest, pulled by chromadb): PYSEC-2026-4403..4406
+        # - pillow 13.0.0 (latest, pulled by pdfplumber/streamlit/sentence-transformers): CVE-2026-137940
         # - chromadb 0.6.x..1.5.9 (latest, no fix): GHSA-2wm9-hf6c-p5cr, GHSA-36p7-vc44-83pf,
         #   GHSA-xph7-9rjv-w5fr, PYSEC-2026-3813..3815 (mitigated: embedded PersistentClient only)
         run: >-
@@ -71,6 +72,7 @@ jobs:
           --ignore-vuln PYSEC-2026-4404
           --ignore-vuln PYSEC-2026-4405
           --ignore-vuln PYSEC-2026-4406
+          --ignore-vuln CVE-2026-137940
           --ignore-vuln GHSA-2wm9-hf6c-p5cr
           --ignore-vuln GHSA-36p7-vc44-83pf
           --ignore-vuln GHSA-xph7-9rjv-w5fr
