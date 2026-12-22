@@ -196,7 +196,7 @@ def evaluate_paraphrases(
     tenders_dir: Path,
     llm: LLMClient,
     settings: Settings,
-) -> dict[str, object]:
+) -> dict[str, dict[str, object]]:
     """Run paraphrased answerable questions in both abstention_gate=lexical and off modes."""
     with tempfile.TemporaryDirectory() as tmpdir:
         retrievers = _build_retrievers(
@@ -256,7 +256,7 @@ def format_eval_table(results: list[dict[str, object]]) -> str:
 
 def write_eval_json(
     results: list[EvalResult],
-    paraphrase_modes: dict[str, object],
+    paraphrase_modes: dict[str, dict[str, object]],
     output_path: Path,
     commit_sha: str,
     git_dirty: bool,
@@ -363,7 +363,7 @@ def write_evaluation_report(payload: dict[str, object], output_path: Path) -> No
         f"Citation Acc = **{hyb_off['citation_acc']}%**.",
         f"- **`ABSTENTION_GATE=lexical` (Hybrid RRF 450t):** With "
         f"`MIN_TERM_OVERLAP_COUNT={facts['min_term_overlap_count']}` (for >=3-term queries) and "
-        f"`MIN_TERM_OVERLAP_RATIO={facts['min_term_overlap_ratio']}`, Abstention Acc rose to "
+        f"`MIN_TERM_OVERLAP_RATIO={facts['min_term_overlap_ratio']:.2f}`, Abstention Acc rose to "
         f"**{hyb_lex['abstention_acc']}%**, while Answer Acc moved from "
         f"**{hyb_off['answer_acc']}%** to **{hyb_lex['answer_acc']}%**.",
         f"- **Paraphrased questions (`data/eval/paraphrase_qa.jsonl`, {para_total} questions):** "

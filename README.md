@@ -37,15 +37,19 @@ Indian government tenders are 40 to 200 pages of dense legal and technical text.
 Evaluated via `make eval` (`python -m chatwithtender.evals.run_eval`) on `data/eval/gold_qa.jsonl` (**60 questions**: 50 answerable + 10 unanswerable). **Note:** The 5 sample tenders are **synthetic 6-page PDFs**, and this automated run uses the offline `MockLLMClient` (keyword-overlap stand-in) + `HashEmbedder` (no live LLM was evaluated here); Hit@6 on 6-page documents is an easy retrieval bar.
 
 <!-- EVAL_TABLE_START -->
-| Configuration | Hit@3 | Hit@6 | Citation Acc | Answer Acc | Abstention Acc | p50 (ms) | p95 (ms) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Vector only (450t) | 86.0% | 94.0% | 90.0% | 80.0% | 100.0% | 0.95 | 1.55 |
-| BM25 only (450t) | 100.0% | 100.0% | 96.0% | 80.0% | 100.0% | 0.48 | 0.85 |
-| Hybrid RRF (450t) | 94.0% | 100.0% | 96.0% | 86.0% | 100.0% | 1.26 | 2.0 |
-| Hybrid RRF (250t) | 94.0% | 100.0% | 96.0% | 86.0% | 100.0% | 1.4 | 1.96 |
+| Configuration | Gate | Hit@3 | Hit@6 | Citation Acc | Answer Acc | Abstention Acc | p50 (ms) | p95 (ms) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Vector only (450t) | `off` | 86.0% | 94.0% | 92.0% | 82.0% | 90.0% | 1.42 | 2.92 |
+| BM25 only (450t) | `off` | 100.0% | 100.0% | 98.0% | 82.0% | 50.0% | 0.64 | 2.29 |
+| Hybrid RRF (450t) | `off` | 94.0% | 100.0% | 98.0% | 88.0% | 50.0% | 2.38 | 4.62 |
+| Hybrid RRF (250t) | `off` | 94.0% | 100.0% | 98.0% | 88.0% | 50.0% | 4.01 | 13.09 |
+| Vector only (450t) | `lexical` | 86.0% | 94.0% | 90.0% | 80.0% | 100.0% | 2.49 | 11.8 |
+| BM25 only (450t) | `lexical` | 100.0% | 100.0% | 96.0% | 80.0% | 100.0% | 0.89 | 4.48 |
+| Hybrid RRF (450t) | `lexical` | 94.0% | 100.0% | 96.0% | 86.0% | 100.0% | 1.94 | 2.82 |
+| Hybrid RRF (250t) | `lexical` | 94.0% | 100.0% | 96.0% | 86.0% | 100.0% | 1.34 | 2.27 |
 <!-- EVAL_TABLE_END -->
 
-On this synthetic dataset, Hybrid RRF (`k=60`) ties BM25-only on Hit@6 (100.0%) while edging ahead on Answer Accuracy (86.0% vs 80.0%). Adding the strict lexical abstention gate (`MIN_TERM_OVERLAP_COUNT=2` for >=3-term queries, `MIN_TERM_OVERLAP_RATIO=0.40`, tuned on this same 60-question set) raised abstention from 50.0% to 100.0%, while reducing Answer Accuracy slightly from 88.0% to 86.0%. See [`docs/EVALUATION.md`](docs/EVALUATION.md) and [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
+On this synthetic dataset, Hybrid RRF (`k=60`) ties BM25-only on Hit@6 (100.0%) while edging ahead on Answer Accuracy (86.0% vs 80.0% with `lexical`, 88.0% vs 82.0% with `off`). Enabling `ABSTENTION_GATE=lexical` (`MIN_TERM_OVERLAP_COUNT=2` for >=3-term queries, `MIN_TERM_OVERLAP_RATIO=0.40`, tuned on this same 60-question set) raised abstention from 50.0% to 100.0% while lowering Answer Accuracy from 88.0% to 86.0% — and caused 8/10 false abstentions on paraphrased questions (`data/eval/paraphrase_qa.jsonl`, vs 1/10 with `off`). Therefore `ABSTENTION_GATE` defaults to `off` for real LLMs and `lexical` only for `mock`. See [`docs/EVALUATION.md`](docs/EVALUATION.md) and [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
 
 ---
 
@@ -134,6 +138,7 @@ API runs on `http://localhost:8000` and Streamlit UI on `http://localhost:8501`.
 | `API_KEY` | `""` | Required in `X-API-Key` header when set / in production |
 | `LLM_PROVIDER` | `ollama` | `ollama`, `anthropic`, `openai`, or `mock` |
 | `LLM_MODEL` | `llama3.1:8b` | Model name for the chosen provider |
+| `ABSTENTION_GATE` | `off` (live) / `lexical` (mock) | `lexical` or `off` (defaults to `off` for live LLMs, `lexical` for `mock`) |
 | `EMBEDDING_MODEL` | `BAAI/bge-small-en-v1.5` | Local `sentence-transformers` model |
 | `TOP_K_RETRIEVE` | `20` | Candidates fetched per retriever |
 | `TOP_K_FINAL` | `6` | Chunks passed to the LLM |
@@ -180,7 +185,7 @@ chatwithtender/
 
 See [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) and [`docs/EVALUATION.md`](docs/EVALUATION.md) for full details:
 - **Synthetic 6-page benchmark & Mock LLM:** Automated evals use 5 synthetic 6-page PDFs and `MockLLMClient`; real 40–200 page tenders and live LLMs have not yet been benchmarked.
-- **Abstention trade-off:** The lexical abstention gate raises abstention on unanswerable questions (50% -> 100%) at the cost of lower Answer Accuracy (88% -> 78%) on paraphrased questions.
+- **Abstention trade-off:** `ABSTENTION_GATE=lexical` (`MIN_TERM_OVERLAP_COUNT=2`, `MIN_TERM_OVERLAP_RATIO=0.40`) raises abstention on the 60-question set (50.0% -> 100.0%) while lowering Answer Accuracy (88.0% -> 86.0%) and falsely abstaining on 8/10 paraphrased questions (`data/eval/paraphrase_qa.jsonl`, vs 1/10 with `off`). `ABSTENTION_GATE` defaults to `off` for live LLMs.
 - **Scanned PDFs & Complex Tables:** Requires `ENABLE_OCR=true` with Tesseract + Poppler; merged-cell tables and non-English tenders are not yet well supported.
 
 ---

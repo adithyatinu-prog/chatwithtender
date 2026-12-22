@@ -1,24 +1,146 @@
 {
-  "commit_sha": "41195e5",
-  "evaluated_at": "2026-12-22 12:37 UTC",
+  "commit_sha": "bc178c9",
+  "git_dirty": false,
+  "evaluated_at": "2026-12-22 13:07 UTC",
   "dataset": "data/eval/gold_qa.jsonl (60 questions across 5 synthetic 6-page PDFs)",
+  "paraphrase_dataset": "data/eval/paraphrase_qa.jsonl (10 paraphrased answerable questions)",
   "llm_mode": "MockLLMClient (offline keyword-overlap stand-in; no live LLM evaluated)",
   "embedder_mode": "HashEmbedder",
-  "abstention_gate": {
+  "summary_facts": {
     "min_term_overlap_count": 2,
-    "min_term_overlap_ratio": 0.4
+    "min_term_overlap_ratio": 0.4,
+    "hybrid_off": {
+      "hit_at_3": 94.0,
+      "hit_at_6": 100.0,
+      "citation_acc": 98.0,
+      "answer_acc": 88.0,
+      "abstention_acc": 50.0
+    },
+    "hybrid_lexical": {
+      "hit_at_3": 94.0,
+      "hit_at_6": 100.0,
+      "citation_acc": 96.0,
+      "answer_acc": 86.0,
+      "abstention_acc": 100.0
+    },
+    "paraphrase_total": 10,
+    "paraphrase_lexical_false_abstentions": 8,
+    "paraphrase_off_false_abstentions": 1
   },
   "results": [
     {
       "config_name": "Vector only (450t)",
+      "abstention_gate": "off",
+      "total_questions": 60,
+      "hit_at_3": 86.0,
+      "hit_at_6": 94.0,
+      "citation_acc": 92.0,
+      "answer_acc": 82.0,
+      "abstention_acc": 90.0,
+      "p50_ms": 1.42,
+      "p95_ms": 2.92,
+      "failures": [
+        "[gem_laptops_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)",
+        "[gem_laptops_2026.pdf] Q: Are MSMEs exempted from paying EMD? (hit@6=True, cit=False, ans=False)",
+        "[gem_laptops_2026.pdf] Q: What documents are required to be uploaded? (hit@6=True, cit=True, ans=False)",
+        "[gem_laptops_2026.pdf] False positive on unanswerable: What is the customs duty exemption code for imported cables?",
+        "[cppp_solar_streetlights_2026.pdf] Q: What is the tender reference number? (hit@6=False, cit=False, ans=False)",
+        "[cppp_solar_streetlights_2026.pdf] Q: What is the bid submission deadline? (hit@6=True, cit=True, ans=False)",
+        "[karnataka_hospital_cctv_2026.pdf] Q: What is the Tender ID? (hit@6=False, cit=False, ans=False)",
+        "[karnataka_hospital_cctv_2026.pdf] Q: What is the bid submission deadline? (hit@6=True, cit=True, ans=False)",
+        "[railtel_campus_wifi_2026.pdf] Q: What is the RailTel tender number? (hit@6=False, cit=False, ans=False)",
+        "[railtel_campus_wifi_2026.pdf] Q: What solvency certificate amount is required? (hit@6=True, cit=True, ans=False)"
+      ]
+    },
+    {
+      "config_name": "BM25 only (450t)",
+      "abstention_gate": "off",
+      "total_questions": 60,
+      "hit_at_3": 100.0,
+      "hit_at_6": 100.0,
+      "citation_acc": 98.0,
+      "answer_acc": 82.0,
+      "abstention_acc": 50.0,
+      "p50_ms": 0.64,
+      "p95_ms": 2.29,
+      "failures": [
+        "[gem_laptops_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)",
+        "[gem_laptops_2026.pdf] Q: What documents are required to be uploaded? (hit@6=True, cit=True, ans=False)",
+        "[gem_laptops_2026.pdf] False positive on unanswerable: What is the customs duty exemption code for imported cables?",
+        "[cppp_solar_streetlights_2026.pdf] Q: What is the EMD amount for solar streetlights? (hit@6=True, cit=True, ans=False)",
+        "[cppp_solar_streetlights_2026.pdf] False positive on unanswerable: What is the nuclear reactor safety clearance required?",
+        "[cppp_solar_streetlights_2026.pdf] False positive on unanswerable: What is the cafeteria meal subsidy per worker?",
+        "[karnataka_hospital_cctv_2026.pdf] Q: What is the Tender ID? (hit@6=True, cit=False, ans=False)",
+        "[karnataka_hospital_cctv_2026.pdf] Q: What evaluation method is used? (hit@6=True, cit=True, ans=False)",
+        "[karnataka_hospital_cctv_2026.pdf] False positive on unanswerable: What is the MRI machine magnet strength required?",
+        "[railtel_campus_wifi_2026.pdf] Q: What is the RailTel tender number? (hit@6=True, cit=True, ans=False)",
+        "[railtel_campus_wifi_2026.pdf] Q: What solvency certificate amount is required? (hit@6=True, cit=True, ans=False)",
+        "[railtel_campus_wifi_2026.pdf] False positive on unanswerable: What is the catering menu for railway passengers?",
+        "[nic_cloud_soc_services_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)",
+        "[nic_cloud_soc_services_2026.pdf] Q: What evaluation method is used? (hit@6=True, cit=True, ans=False)"
+      ]
+    },
+    {
+      "config_name": "Hybrid RRF (450t)",
+      "abstention_gate": "off",
+      "total_questions": 60,
+      "hit_at_3": 94.0,
+      "hit_at_6": 100.0,
+      "citation_acc": 98.0,
+      "answer_acc": 88.0,
+      "abstention_acc": 50.0,
+      "p50_ms": 2.38,
+      "p95_ms": 4.62,
+      "failures": [
+        "[gem_laptops_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)",
+        "[gem_laptops_2026.pdf] Q: What documents are required to be uploaded? (hit@6=True, cit=True, ans=False)",
+        "[gem_laptops_2026.pdf] False positive on unanswerable: What is the customs duty exemption code for imported cables?",
+        "[cppp_solar_streetlights_2026.pdf] False positive on unanswerable: What is the nuclear reactor safety clearance required?",
+        "[cppp_solar_streetlights_2026.pdf] False positive on unanswerable: What is the cafeteria meal subsidy per worker?",
+        "[karnataka_hospital_cctv_2026.pdf] Q: What is the Tender ID? (hit@6=True, cit=False, ans=False)",
+        "[karnataka_hospital_cctv_2026.pdf] False positive on unanswerable: What is the MRI machine magnet strength required?",
+        "[railtel_campus_wifi_2026.pdf] Q: What is the RailTel tender number? (hit@6=True, cit=True, ans=False)",
+        "[railtel_campus_wifi_2026.pdf] Q: What solvency certificate amount is required? (hit@6=True, cit=True, ans=False)",
+        "[railtel_campus_wifi_2026.pdf] False positive on unanswerable: What is the catering menu for railway passengers?",
+        "[nic_cloud_soc_services_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)"
+      ]
+    },
+    {
+      "config_name": "Hybrid RRF (250t)",
+      "abstention_gate": "off",
+      "total_questions": 60,
+      "hit_at_3": 94.0,
+      "hit_at_6": 100.0,
+      "citation_acc": 98.0,
+      "answer_acc": 88.0,
+      "abstention_acc": 50.0,
+      "p50_ms": 4.01,
+      "p95_ms": 13.09,
+      "failures": [
+        "[gem_laptops_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)",
+        "[gem_laptops_2026.pdf] Q: What documents are required to be uploaded? (hit@6=True, cit=True, ans=False)",
+        "[gem_laptops_2026.pdf] False positive on unanswerable: What is the customs duty exemption code for imported cables?",
+        "[cppp_solar_streetlights_2026.pdf] False positive on unanswerable: What is the nuclear reactor safety clearance required?",
+        "[cppp_solar_streetlights_2026.pdf] False positive on unanswerable: What is the cafeteria meal subsidy per worker?",
+        "[karnataka_hospital_cctv_2026.pdf] Q: What is the Tender ID? (hit@6=True, cit=False, ans=False)",
+        "[karnataka_hospital_cctv_2026.pdf] False positive on unanswerable: What is the MRI machine magnet strength required?",
+        "[railtel_campus_wifi_2026.pdf] Q: What is the RailTel tender number? (hit@6=True, cit=True, ans=False)",
+        "[railtel_campus_wifi_2026.pdf] Q: What solvency certificate amount is required? (hit@6=True, cit=True, ans=False)",
+        "[railtel_campus_wifi_2026.pdf] False positive on unanswerable: What is the catering menu for railway passengers?",
+        "[nic_cloud_soc_services_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)"
+      ]
+    },
+    {
+      "config_name": "Vector only (450t)",
+      "abstention_gate": "lexical",
       "total_questions": 60,
       "hit_at_3": 86.0,
       "hit_at_6": 94.0,
       "citation_acc": 90.0,
       "answer_acc": 80.0,
       "abstention_acc": 100.0,
-      "p50_ms": 0.95,
-      "p95_ms": 1.55,
+      "p50_ms": 2.49,
+      "p95_ms": 11.8,
       "failures": [
         "[gem_laptops_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)",
         "[gem_laptops_2026.pdf] Q: Are MSMEs exempted from paying EMD? (hit@6=True, cit=False, ans=False)",
@@ -34,14 +156,15 @@
     },
     {
       "config_name": "BM25 only (450t)",
+      "abstention_gate": "lexical",
       "total_questions": 60,
       "hit_at_3": 100.0,
       "hit_at_6": 100.0,
       "citation_acc": 96.0,
       "answer_acc": 80.0,
       "abstention_acc": 100.0,
-      "p50_ms": 0.48,
-      "p95_ms": 0.85,
+      "p50_ms": 0.89,
+      "p95_ms": 4.48,
       "failures": [
         "[gem_laptops_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)",
         "[gem_laptops_2026.pdf] Q: What documents are required to be uploaded? (hit@6=True, cit=True, ans=False)",
@@ -57,14 +180,15 @@
     },
     {
       "config_name": "Hybrid RRF (450t)",
+      "abstention_gate": "lexical",
       "total_questions": 60,
       "hit_at_3": 94.0,
       "hit_at_6": 100.0,
       "citation_acc": 96.0,
       "answer_acc": 86.0,
       "abstention_acc": 100.0,
-      "p50_ms": 1.26,
-      "p95_ms": 2.0,
+      "p50_ms": 1.94,
+      "p95_ms": 2.82,
       "failures": [
         "[gem_laptops_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)",
         "[gem_laptops_2026.pdf] Q: What documents are required to be uploaded? (hit@6=True, cit=True, ans=False)",
@@ -77,14 +201,15 @@
     },
     {
       "config_name": "Hybrid RRF (250t)",
+      "abstention_gate": "lexical",
       "total_questions": 60,
       "hit_at_3": 94.0,
       "hit_at_6": 100.0,
       "citation_acc": 96.0,
       "answer_acc": 86.0,
       "abstention_acc": 100.0,
-      "p50_ms": 1.4,
-      "p95_ms": 1.96,
+      "p50_ms": 1.34,
+      "p95_ms": 2.27,
       "failures": [
         "[gem_laptops_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)",
         "[gem_laptops_2026.pdf] Q: What documents are required to be uploaded? (hit@6=True, cit=True, ans=False)",
@@ -95,5 +220,30 @@
         "[nic_cloud_soc_services_2026.pdf] Q: What is the EMD amount? (hit@6=True, cit=True, ans=False)"
       ]
     }
-  ]
+  ],
+  "paraphrase_results": {
+    "lexical": {
+      "total": 10,
+      "false_abstentions": 8,
+      "answered_correctly": 1,
+      "missed_questions": [
+        "When is the final day to send my bid?",
+        "Do small businesses have to pay the deposit?",
+        "How much yearly revenue does my company need?",
+        "How fast must all laptops reach the colleges?",
+        "How long do we have to maintain the streetlights?",
+        "What happens if our cameras stop working for over a day?",
+        "What happens if our Wi-Fi uptime drops below target?",
+        "How soon must we report a serious cyber incident?"
+      ]
+    },
+    "off": {
+      "total": 10,
+      "false_abstentions": 1,
+      "answered_correctly": 4,
+      "missed_questions": [
+        "How much yearly revenue does my company need?"
+      ]
+    }
+  }
 }
