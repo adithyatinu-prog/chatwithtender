@@ -12,6 +12,14 @@ from chatwithtender.retrieval.embeddings import Embedder
 
 logger = setup_logging()
 
+EMBEDDING_MISMATCH_MESSAGE = (
+    "This document was indexed with a different embedding model. Please re-index it."
+)
+
+
+class EmbeddingMismatchError(RuntimeError):
+    """Raised when the active embedder dimension does not match the stored index."""
+
 
 class VectorStore:
     """Persistent per-document vector store (ChromaDB or JSON+NumPy fallback)."""
@@ -24,6 +32,7 @@ class VectorStore:
         self._collection: Any | None = None
         self._fallback_path = self.persist_dir / "vectors.json"
         self._records: list[dict[str, Any]] = []
+        self._meta: dict[str, Any] = {}
 
         try:
             import chromadb
@@ -36,14 +45,24 @@ class VectorStore:
         except ImportError:
             logger.warning("chromadb not installed; using persistent JSON+NumPy vector store.")
             if self._fallback_path.exists():
-                self._records = json.loads(self._fallback_path.read_text(encoding="utf-8"))
+                raw = json.loads(self._fallback_path.read_text(encoding="utf-8"))
+                if isinstance(raw, dict):
+                    self._meta = dict(raw.get("metadata") or {})
+                    self._records = list(raw.get("records") or [])
+                elif isinstance(raw, list):
+                    # Backwards compatibility with legacy list-only vectors.json
+                    self._records = raw
+                    if self._records and "embedding" in self._records[0]:
+                        self._meta = {"embedding_dim": len(self._records[0]["embedding"])}
 
     def add_chunks(self, chunks: list[Chunk]) -> None:
-        """Embed and upsert document chunks."""
+        """Embed and upsert document chunks along with embedder metadata."""
         if not chunks:
             return
         texts = [c.embedded_text for c in chunks]
         embeddings = self.embedder.embed_documents(texts)
+        embed_dim = len(embeddings[0]) if embeddings else 0
+        embedder_class = type(self.embedder).__name__
         ids = [c.chunk_id for c in chunks]
         metadatas: list[dict[str, Any]] = [
             {
@@ -61,6 +80,13 @@ class VectorStore:
         ]
 
         if self._collection is not None:
+            self._collection.modify(
+                metadata={
+                    "hnsw:space": "cosine",
+                    "embedder_class": embedder_class,
+                    "embedding_dim": embed_dim,
+                }
+            )
             self._collection.upsert(
                 ids=ids,
                 documents=texts,
@@ -78,9 +104,13 @@ class VectorStore:
                 "metadata": meta,
             }
         self._records = list(by_id.values())
-        self._fallback_path.write_text(
-            json.dumps(self._records, ensure_ascii=False), encoding="utf-8"
-        )
+        self._meta = {"embedder_class": embedder_class, "embedding_dim": embed_dim}
+        payload = {"metadata": self._meta, "records": self._records}
+        self._fallback_path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+
+    def _check_dimension(self, stored_dim: int | None, query_dim: int) -> None:
+        if stored_dim is not None and stored_dim > 0 and stored_dim != query_dim:
+            raise EmbeddingMismatchError(EMBEDDING_MISMATCH_MESSAGE)
 
     def _chunk_from_record(self, cid: str, doc_text: str, meta: dict[str, Any]) -> Chunk:
         return Chunk(
@@ -99,17 +129,27 @@ class VectorStore:
     def search(self, query: str, top_k: int = 20) -> list[tuple[Chunk, float]]:
         """Query the vector store and return top_k (Chunk, similarity_score) pairs."""
         query_vec = self.embedder.embed_query(query)
+        query_dim = len(query_vec)
 
         if self._collection is not None:
             count = self._collection.count()
             if count == 0:
                 return []
+            col_meta = self._collection.metadata or {}
+            stored_dim = col_meta.get("embedding_dim")
+            self._check_dimension(int(stored_dim) if stored_dim is not None else None, query_dim)
+
             n_results = min(top_k, count)
-            result = self._collection.query(
-                query_embeddings=[query_vec],
-                n_results=n_results,
-                include=["documents", "metadatas", "distances"],
-            )
+            try:
+                result = self._collection.query(
+                    query_embeddings=[query_vec],
+                    n_results=n_results,
+                    include=["documents", "metadatas", "distances"],
+                )
+            except Exception as exc:
+                if "dimension" in str(exc).lower():
+                    raise EmbeddingMismatchError(EMBEDDING_MISMATCH_MESSAGE) from exc
+                raise
             ids = (result.get("ids") or [[]])[0]
             docs = (result.get("documents") or [[]])[0]
             metas = (result.get("metadatas") or [[]])[0]
@@ -121,6 +161,11 @@ class VectorStore:
 
         if not self._records:
             return []
+        stored_dim = self._meta.get("embedding_dim")
+        if stored_dim is None and "embedding" in self._records[0]:
+            stored_dim = len(self._records[0]["embedding"])
+        self._check_dimension(int(stored_dim) if stored_dim is not None else None, query_dim)
+
         q_arr = np.array(query_vec, dtype=np.float32)
         q_norm = float(np.linalg.norm(q_arr)) or 1.0
         scored: list[tuple[dict[str, Any], float]] = []

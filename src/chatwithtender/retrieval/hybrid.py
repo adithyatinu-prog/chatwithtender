@@ -190,3 +190,30 @@ class DocumentIndexManager:
             return False
         shutil.rmtree(doc_dir, ignore_errors=True)
         return True
+
+    def reindex_document(self, doc_id: str) -> DocumentMetadata:
+        """Rebuild vector store and BM25 index for an existing document using current embedder."""
+        doc_dir = self._doc_dir(doc_id)
+        meta = self.get_metadata(doc_id)
+        pdf_path = self.get_pdf_path(doc_id)
+        if meta is None or pdf_path is None:
+            raise FileNotFoundError(f"Document {doc_id} not found.")
+
+        shutil.rmtree(doc_dir / "chroma", ignore_errors=True)
+        pages, chunks = ingest_pdf(pdf_path, doc_id=doc_id, settings=self.settings)
+        vs = VectorStore(doc_dir / "chroma", doc_id=doc_id, embedder=self.embedder)
+        vs.add_chunks(chunks)
+
+        bm25 = BM25Index(chunks)
+        bm25.save(doc_dir / "bm25.json")
+
+        updated = DocumentMetadata(
+            doc_id=doc_id,
+            filename=meta.filename,
+            file_hash=meta.file_hash,
+            pages=len(pages),
+            chunk_count=len(chunks),
+            status="ready",
+        )
+        (doc_dir / "metadata.json").write_text(updated.model_dump_json(indent=2), encoding="utf-8")
+        return updated

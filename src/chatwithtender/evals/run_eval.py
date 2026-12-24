@@ -27,7 +27,7 @@ from chatwithtender.pipelines.qa import (
     ask_question,
 )
 from chatwithtender.retrieval.bm25_index import BM25Index
-from chatwithtender.retrieval.embeddings import HashEmbedder
+from chatwithtender.retrieval.embeddings import get_embedder
 from chatwithtender.retrieval.hybrid import HybridRetriever
 from chatwithtender.retrieval.reranker import CrossEncoderReranker
 from chatwithtender.retrieval.vector_store import VectorStore
@@ -85,7 +85,7 @@ def _build_retrievers(
     settings: Settings,
     tmp_root: Path,
 ) -> dict[str, HybridRetriever]:
-    embedder = HashEmbedder()
+    embedder = get_embedder(settings.embedding_model)
     retrievers: dict[str, HybridRetriever] = {}
     doc_names = sorted({str(r["doc"]) for r in records})
     for idx, doc_name in enumerate(doc_names):

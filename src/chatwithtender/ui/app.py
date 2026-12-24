@@ -16,6 +16,7 @@ from chatwithtender.pipelines.extract import extract_tender_summary
 from chatwithtender.pipelines.qa import ask_question
 from chatwithtender.pipelines.risks import detect_risks
 from chatwithtender.retrieval.hybrid import DocumentIndexManager
+from chatwithtender.retrieval.vector_store import EmbeddingMismatchError
 
 EXAMPLE_QUESTIONS = [
     "What is the EMD?",
@@ -43,6 +44,20 @@ def render_page_preview_png(
         return bytes(pix.tobytes("png"))
     finally:
         doc.close()
+
+
+def _handle_embedding_mismatch(
+    exc: EmbeddingMismatchError,
+    manager: DocumentIndexManager,
+    doc_id: str,
+    key_prefix: str,
+) -> None:
+    """Show a friendly warning with a Re-index button on embedding dimension mismatch."""
+    st.warning(str(exc))
+    if st.button("Re-index", type="primary", key=f"reindex_{key_prefix}_{doc_id}"):
+        manager.reindex_document(doc_id)
+        st.success("Document re-indexed successfully.")
+        st.rerun()
 
 
 def _safe_text(value: object) -> str:
@@ -172,22 +187,29 @@ def main() -> None:
                     for h in doc_history
                     if h["role"] in {"user", "assistant"}
                 ]
-                answer_resp = ask_question(
-                    question=user_q,
-                    retriever=retriever,
-                    llm=llm,
-                    history=hist_turns,
-                    settings=settings,
-                    enable_rerank=enable_rerank,
-                )
-                doc_history.append({"role": "user", "content": user_q})
-                doc_history.append(
-                    {"role": "assistant", "content": answer_resp.answer, "response": answer_resp}
-                )
-                if answer_resp.citations:
-                    st.session_state.preview_page = answer_resp.citations[0].page
-                    st.session_state.preview_quote = answer_resp.citations[0].quote
-                st.rerun()
+                try:
+                    answer_resp = ask_question(
+                        question=user_q,
+                        retriever=retriever,
+                        llm=llm,
+                        history=hist_turns,
+                        settings=settings,
+                        enable_rerank=enable_rerank,
+                    )
+                    doc_history.append({"role": "user", "content": user_q})
+                    doc_history.append(
+                        {
+                            "role": "assistant",
+                            "content": answer_resp.answer,
+                            "response": answer_resp,
+                        }
+                    )
+                    if answer_resp.citations:
+                        st.session_state.preview_page = answer_resp.citations[0].page
+                        st.session_state.preview_quote = answer_resp.citations[0].quote
+                    st.rerun()
+                except EmbeddingMismatchError as exc:
+                    _handle_embedding_mismatch(exc, manager, selected_doc_id, "chat")
 
         with col_preview:
             st.subheader("PDF Page Preview")
@@ -202,65 +224,74 @@ def main() -> None:
                 st.caption("Click a citation chip (e.g., p.2) to preview the referenced page.")
 
     with tab_summary:
-        summary = extract_tender_summary(
-            selected_doc_id,
-            retriever=retriever,
-            llm=llm,
-            cache_path=doc_dir / "summary.json",
-        )
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Tender Number", str(summary.tender_number.value or "N/A"))
-        c2.metric("Estimated Value", str(summary.estimated_value.value or "N/A"))
-        c3.metric("EMD Amount", str(summary.emd_amount.value or "N/A"))
-
-        st.markdown("#### Key Dates")
-        st.write(
-            {
-                "Published": summary.published_date.value,
-                "Submission Deadline": summary.bid_submission_deadline.value,
-                "Bid Opening": summary.bid_opening_date.value,
-                "Bid Validity": summary.bid_validity_days.value,
-            }
-        )
-        st.markdown("#### Eligibility Criteria")
-        for crit in summary.eligibility:
-            st.write(
-                f"- **{_safe_text(crit.category)}:** "
-                f"{_safe_text(crit.requirement)} (p.{crit.page or '-'})"
+        try:
+            summary = extract_tender_summary(
+                selected_doc_id,
+                retriever=retriever,
+                llm=llm,
+                cache_path=doc_dir / "summary.json",
             )
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Tender Number", str(summary.tender_number.value or "N/A"))
+            c2.metric("Estimated Value", str(summary.estimated_value.value or "N/A"))
+            c3.metric("EMD Amount", str(summary.emd_amount.value or "N/A"))
 
-        st.download_button(
-            "Export Summary (JSON)",
-            data=summary.model_dump_json(indent=2),
-            file_name=f"summary_{selected_doc_id}.json",
-            mime="application/json",
-        )
-
-    with tab_checklist:
-        checklist = generate_checklist(
-            selected_doc_id,
-            retriever=retriever,
-            llm=llm,
-            cache_path=doc_dir / "checklist.json",
-        )
-        for grp in checklist.groups:
-            st.markdown(f"#### {grp.category}")
-            for it in grp.items:
-                st.checkbox(
-                    f"{it.task} (p.{it.page or '-'})", key=f"chk_{grp.category}_{it.task[:20]}"
+            st.markdown("#### Key Dates")
+            st.write(
+                {
+                    "Published": summary.published_date.value,
+                    "Submission Deadline": summary.bid_submission_deadline.value,
+                    "Bid Opening": summary.bid_opening_date.value,
+                    "Bid Validity": summary.bid_validity_days.value,
+                }
+            )
+            st.markdown("#### Eligibility Criteria")
+            for crit in summary.eligibility:
+                st.write(
+                    f"- **{_safe_text(crit.category)}:** "
+                    f"{_safe_text(crit.requirement)} (p.{crit.page or '-'})"
                 )
 
+            st.download_button(
+                "Export Summary (JSON)",
+                data=summary.model_dump_json(indent=2),
+                file_name=f"summary_{selected_doc_id}.json",
+                mime="application/json",
+            )
+        except EmbeddingMismatchError as exc:
+            _handle_embedding_mismatch(exc, manager, selected_doc_id, "summary")
+
+    with tab_checklist:
+        try:
+            checklist = generate_checklist(
+                selected_doc_id,
+                retriever=retriever,
+                llm=llm,
+                cache_path=doc_dir / "checklist.json",
+            )
+            for grp in checklist.groups:
+                st.markdown(f"#### {grp.category}")
+                for it in grp.items:
+                    st.checkbox(
+                        f"{it.task} (p.{it.page or '-'})", key=f"chk_{grp.category}_{it.task[:20]}"
+                    )
+        except EmbeddingMismatchError as exc:
+            _handle_embedding_mismatch(exc, manager, selected_doc_id, "checklist")
+
     with tab_risks:
-        risks = detect_risks(
-            selected_doc_id,
-            retriever=retriever,
-            llm=llm,
-            cache_path=doc_dir / "risks.json",
-        )
-        if not risks.flags:
-            st.success("No major risk flags detected.")
-        for flag in risks.flags:
-            st.warning(f"[{flag.severity.upper()}] {flag.reason} (p.{flag.page or '-'})")
+        try:
+            risks = detect_risks(
+                selected_doc_id,
+                retriever=retriever,
+                llm=llm,
+                cache_path=doc_dir / "risks.json",
+            )
+            if not risks.flags:
+                st.success("No major risk flags detected.")
+            for flag in risks.flags:
+                st.warning(f"[{flag.severity.upper()}] {flag.reason} (p.{flag.page or '-'})")
+        except EmbeddingMismatchError as exc:
+            _handle_embedding_mismatch(exc, manager, selected_doc_id, "risks")
 
     with tab_sources:
         chunks = manager.get_all_chunks(selected_doc_id)

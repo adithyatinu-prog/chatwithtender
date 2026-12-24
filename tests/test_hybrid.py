@@ -2,11 +2,14 @@
 
 from pathlib import Path
 
+import pytest
+
 from chatwithtender.config import Settings
 from chatwithtender.models import Chunk
 from chatwithtender.retrieval.bm25_index import BM25Index
 from chatwithtender.retrieval.embeddings import HashEmbedder
 from chatwithtender.retrieval.hybrid import DocumentIndexManager, reciprocal_rank_fusion
+from chatwithtender.retrieval.vector_store import EmbeddingMismatchError, VectorStore
 
 
 def _sample_chunks() -> list[Chunk]:
@@ -86,3 +89,31 @@ def test_document_index_manager_caches_by_hash_and_retrieves(tmp_path: Path) -> 
 
     assert manager.delete_document(meta1.doc_id) is True
     assert manager.get_metadata(meta1.doc_id) is None
+
+
+def test_vector_store_detects_embedding_dimension_mismatch(tmp_path: Path) -> None:
+    chunks = _sample_chunks()
+    persist_dir = tmp_path / "vec_mismatch"
+
+    vs_128 = VectorStore(persist_dir=persist_dir, doc_id="d1", embedder=HashEmbedder(dim=128))
+    vs_128.add_chunks(chunks)
+
+    vs_64 = VectorStore(persist_dir=persist_dir, doc_id="d1", embedder=HashEmbedder(dim=64))
+    with pytest.raises(EmbeddingMismatchError, match="different embedding model"):
+        vs_64.search("What is the EMD?", top_k=3)
+
+
+def test_document_index_manager_reindex_resolves_mismatch(tmp_path: Path) -> None:
+    sample_pdf = Path("data/sample_tenders/gem_laptops_2026.pdf")
+    cfg = Settings(storage_dir=tmp_path / "storage")
+
+    mgr_128 = DocumentIndexManager(settings=cfg, embedder=HashEmbedder(dim=128))
+    meta = mgr_128.index_pdf(sample_pdf)
+
+    mgr_64 = DocumentIndexManager(settings=cfg, embedder=HashEmbedder(dim=64))
+    with pytest.raises(EmbeddingMismatchError):
+        mgr_64.get_retriever(meta.doc_id).retrieve("What is the EMD?", top_k_final=3)
+
+    mgr_64.reindex_document(meta.doc_id)
+    hits = mgr_64.get_retriever(meta.doc_id).retrieve("What is the EMD?", top_k_final=3)
+    assert len(hits) >= 1

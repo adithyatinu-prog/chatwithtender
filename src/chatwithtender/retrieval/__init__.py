@@ -8,13 +8,14 @@ from chatwithtender.retrieval.hybrid import (
     reciprocal_rank_fusion,
 )
 from chatwithtender.retrieval.reranker import CrossEncoderReranker
-from chatwithtender.retrieval.vector_store import VectorStore
+from chatwithtender.retrieval.vector_store import EmbeddingMismatchError, VectorStore
 
 __all__ = [
     "BM25Index",
     "CrossEncoderReranker",
     "DocumentIndexManager",
     "Embedder",
+    "EmbeddingMismatchError",
     "HashEmbedder",
     "HybridRetriever",
     "VectorStore",
